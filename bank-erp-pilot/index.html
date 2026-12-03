@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank of Nigeria ERP Pilot</title>
+<style>
+:root{--g:#0A5C45;--g2:#0E7A5C;--gl:#E7F3EE;--gold:#C9A227;--bg:#F3F5F4;--card:#fff;--tx:#1B2421;--mu:#66736E;--bd:#E1E6E3;--red:#C0392B;--redl:#FBEAE8;--amb:#B9770E;--ambl:#FDF3E1;--blu:#1F5FBF;--blul:#E8F0FC;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g2);border-color:transparent}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:10px 0 4px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-weight:600;background:var(--g);color:#fff}
+.btn:hover{background:var(--g2)}
+.btn.o{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.r{background:var(--red)}.btn.s{padding:5px 10px;font-size:12px}
+.btn.gh{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#073D2E,#0E7A5C)}
+.lg{background:#fff;border-radius:16px;max-width:720px;width:100%;padding:32px}
+.lg h1{font-size:22px;margin:14px 0 4px}.lg p.sub{color:var(--mu);margin-bottom:22px}
+.prof{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pc{border:1px solid var(--bd);border-radius:12px;padding:18px;text-align:left;background:#fff;transition:.15s}
+.pc:hover{border-color:var(--g);box-shadow:0 4px 18px rgba(10,92,69,.12)}
+.pc .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-bottom:10px}
+.pc b{display:block;font-size:15px}.pc span{color:var(--mu);font-size:13px;display:block}
+.pc ul{margin:10px 0 0 16px;color:var(--mu);font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:8px}
+.note{font-size:12px;color:var(--mu);margin-top:18px;border-top:1px solid var(--bd);padding-top:12px}
+/* layout */
+#app{display:flex;min-height:100vh}
+aside{width:236px;background:#07392B;color:#CFE3DA;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand b{color:#fff;font-size:14px;display:block}.brand small{font-size:11px;opacity:.7}
+nav{padding:10px 8px;flex:1}
+nav .sec{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.5;padding:14px 10px 6px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer;font-size:13.5px}
+nav a:hover{background:rgba(255,255,255,.06)}
+nav a.on{background:var(--g2);color:#fff;font-weight:600}
+nav a .ct{margin-left:auto;background:var(--gold);color:#222;font-size:11px;font-weight:700;border-radius:10px;padding:0 7px}
+.ico{width:18px;text-align:center}
+main{flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;position:sticky;top:0;z-index:5}
+.top h2{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ribbon{font-size:11px;font-weight:700;background:var(--ambl);color:var(--amb);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.me{display:flex;align-items:center;gap:8px}
+.me .av{width:32px;height:32px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.me div{line-height:1.2}.me b{font-size:13px;display:block}.me small{font-size:11px;color:var(--mu)}
+.bell{position:relative;background:none;border:0;font-size:18px;padding:4px}
+.bell i{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:10px;padding:0 5px;font-weight:700}
+.ham{display:none;background:none;border:0;font-size:22px}
+#page{padding:20px;max-width:1280px}
+#ov{display:none}
+/* components */
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:3fr 2fr}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px}
+.card h3{font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.kpi small{color:var(--mu);font-size:12px;font-weight:600}.kpi b{display:block;font-size:24px;margin:4px 0 2px}.kpi span{font-size:12px;color:var(--mu)}
+.kpi.warn b{color:var(--red)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap;background:#FAFBFA}
+td{padding:10px;border-bottom:1px solid var(--bd);vertical-align:top}
+tr.ck{cursor:pointer}tr.ck:hover td{background:#F7FAF8}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mu{color:var(--mu);font-size:12px}
+.bd{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-g{background:var(--gl);color:var(--g)}.b-r{background:var(--redl);color:var(--red)}.b-a{background:var(--ambl);color:var(--amb)}.b-b{background:var(--blul);color:var(--blu)}.b-x{background:#EEF0EF;color:var(--mu)}
+.bar-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar-h .sp{flex:1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:9px 14px;color:var(--mu);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--g);border-color:var(--g)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:190px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bf{width:100%;max-width:46px;background:var(--g2);border-radius:5px 5px 0 0}
+.bar:last-child .bf{background:var(--gold)}
+.bv{font-size:11px;color:var(--mu);margin-bottom:4px;white-space:nowrap}.bl{font-size:12px;margin-top:6px;color:var(--mu)}
+.bva{margin-bottom:12px}.bva .h{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.trk{height:9px;background:#EDF1EF;border-radius:6px;overflow:hidden}.trk div{height:100%;background:var(--g2);border-radius:6px}
+.trk div.ov{background:var(--red)}
+.list .it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}
+.list .it:last-child{border:0}.list .it .tx{flex:1}.list .it b{font-size:13px;display:block}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qa button{background:var(--gl);border:1px solid #CFE5DB;border-radius:10px;padding:14px 10px;color:var(--g);font-weight:600;text-align:left}
+.qa button span{display:block;font-size:20px;margin-bottom:6px}
+.chain{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.st{display:flex;gap:10px;padding:8px 0;position:relative}
+.st .c{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px}.dl dt{color:var(--mu)}
+.alert{padding:10px 12px;border-radius:8px;font-size:12.5px;margin-top:10px}
+.slip{max-width:560px}.slip .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--bd)}
+.slip .row.t{font-weight:700;border-bottom:2px solid var(--tx);border-top:2px solid var(--tx);margin-top:6px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.jl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.err{color:var(--red);font-size:12.5px;margin-top:10px;font-weight:600}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+/* modal & toast */
+#modal{position:fixed;inset:0;background:rgba(10,25,20,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column}
+.mh{padding:16px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center}.mh b{flex:1;font-size:15px}
+.mh button{background:none;border:0;font-size:20px;color:var(--mu)}
+.mb{padding:4px 18px 16px;overflow-y:auto}
+.mf{padding:12px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toasts{position:fixed;bottom:18px;right:18px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{background:#13261F;color:#fff;padding:11px 14px;border-radius:9px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:320px;animation:in .2s}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+@media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g32,.g2{grid-template-columns:1fr}.qa{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){
+ aside{position:fixed;left:-260px;z-index:30;transition:.2s}aside.open{left:0}
+ #ov.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+ .ham{display:block}.me div,.ribbon{display:none}#page{padding:14px}.top{padding:10px 14px}
+ .prof{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.dl{grid-template-columns:110px 1fr}
+}
+@media print{aside,.top,.noprint{display:none!important}#page{padding:0}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+ <div class="lg">
+  <div id="logoL"></div>
+  <h1 id="bankTitle">Bank of Nigeria ERP Pilot</h1>
+  <p class="sub">Internal operations platform: finance, procurement, people, assets and compliance across all branches.</p>
+  <div class="prof">
+   <button class="pc" onclick="login('admin')">
+    <div class="av" style="background:#0A5C45">AO</div>
+    <b>Adaeze Okonkwo</b><span>Head, Operations &amp; IT · Head Office, Abuja</span>
+    <span class="tag b-g">SUPER ADMIN</span>
+    <ul><li>Sees all 8 branches</li><li>Approves requisitions, leave, journals</li><li>Runs payroll, manages users, reads audit trail</li></ul>
+   </button>
+   <button class="pc" onclick="login('user')">
+    <div class="av" style="background:#B9770E">TB</div>
+    <b>Tunde Bakare</b><span>Branch Operations Officer · Ikeja, Lagos</span>
+    <span class="tag b-a">BRANCH USER</span>
+    <ul><li>Sees own branch only</li><li>Raises requisitions, applies for leave</li><li>Reports asset faults, flags suspicious transactions</li></ul>
+   </button>
+  </div>
+  <p class="note">Clickable prototype. Pick a persona to enter; no password is needed. All names, accounts and figures are fictional sample data. Changes are kept in memory and reset when the page reloads.</p>
+ </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+ <aside id="side">
+  <div class="brand"><div id="logoS"></div><div><b id="bankS"></b><small>ERP Pilot</small></div></div>
+  <nav id="nav"></nav>
+  <div style="padding:12px 16px;font-size:11px;opacity:.55">v0.9 pilot · FY2026</div>
+ </aside>
+ <div id="ov" onclick="side(false)"></div>
+ <main>
+  <header class="top">
+   <button class="ham" onclick="side(true)">☰</button>
+   <h2 id="ptitle"></h2>
+   <span class="ribbon">PILOT · SAMPLE DATA</span>
+   <button class="bell" id="bell" onclick="go(S.me.role==='admin'?'procurement':'dashboard')" title="Pending items">🔔<i id="bellN"></i></button>
+   <div class="me"><div class="av" id="meAv"></div><div><b id="meN"></b><small id="meT"></small></div></div>
+   <button class="btn gh s" onclick="logout()">Switch role</button>
+  </header>
+  <section id="page"></section>
+ </main>
+</div>
+
+<div id="modal"><div class="mbox"><div class="mh"><b id="mT"></b><button onclick="closeM()">×</button></div><div class="mb" id="mB"></div><div class="mf" id="mF"></div></div></div>
+<div id="toasts"></div>
+
+<script>
+/* ================= CONFIG — rename the client here ================= */
+const CFG={bank:'Bank of Nigeria',short:'BoN',todayStr:'2026-11-29'};
+CFG.today=new Date(CFG.todayStr+'T00:00:00');
+const LOGO=(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><path d="M24 3 42 10v13c0 11-7.6 19.4-18 22C13.6 42.4 6 34 6 23V10z" fill="#0E7A5C" stroke="#C9A227" stroke-width="2"/><rect x="14" y="16" width="5" height="16" rx="1" fill="#fff"/><rect x="21.5" y="12" width="5" height="20" rx="1" fill="#C9A227"/><rect x="29" y="16" width="5" height="16" rx="1" fill="#fff"/><rect x="12" y="33" width="24" height="3" rx="1" fill="#fff"/></svg>`;
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const fmt=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+const fmtM=n=>n>=1e9?'₦'+(n/1e9).toFixed(2)+'bn':n>=1e6?'₦'+(n/1e6).toFixed(1)+'m':fmt(n);
+const D=s=>new Date(s+'T00:00:00');
+const fd=s=>s?D(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const daysLeft=s=>Math.ceil((D(s)-CFG.today)/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=c=>(S.branches.find(b=>b.code===c)||{}).name||c;
+const HOL=['2026-12-25','2026-12-26','2027-01-01'];
+function wdays(a,b){let n=0,d=D(a),e=D(b);while(d<=e){const w=d.getDay(),iso=d.toISOString().slice(0,10);if(w&&w<6&&!HOL.includes(iso))n++;d.setDate(d.getDate()+1);}return n;}
+function now(){return CFG.todayStr+' '+new Date().toTimeString().slice(0,5)}
+function badge(s){const m={Pending:'a','Pending approval':'a',Approved:'g',Rejected:'r',Operational:'g',Faulty:'r','Under maintenance':'a',Submitted:'g','In progress':'b','Not started':'x',Open:'r','Under review':'a','Escalated to NFIU':'b',Closed:'x',Active:'g',Inactive:'x',Posted:'g',Draft:'a'};return `<span class="bd b-${m[s]||'x'}">${esc(s)}</span>`}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3200)}
+function audit(a,d){S.audit.unshift({ts:now(),user:S.me.name,role:S.me.role==='admin'?'Super Admin':'Branch User',action:a,detail:d})}
+const isA=()=>S.me.role==='admin';
+
+/* ================= SAMPLE DATA ================= */
+const S={page:'dashboard',tab:{},filter:{},
+branches:[
+ {code:'ABJ-HQ',name:'Head Office, Abuja',addr:'Plot 33, Central Business District, FCT',staff:148},
+ {code:'LAG-MAR',name:'Marina, Lagos',addr:'12 Marina Road, Lagos Island',staff:52},
+ {code:'LAG-IKJ',name:'Ikeja, Lagos',addr:'45 Obafemi Awolowo Way, Ikeja',staff:38},
+ {code:'LAG-VI',name:'Victoria Island, Lagos',addr:'Adeola Odeku Street, VI',staff:41},
+ {code:'PH-TA',name:'Port Harcourt',addr:'Trans-Amadi Industrial Layout, Rivers',staff:36},
+ {code:'KAN-BOM',name:'Kano',addr:'Bompai Road, Kano',staff:33},
+ {code:'IBD-RR',name:'Ibadan',addr:'Ring Road, Oyo',staff:30},
+ {code:'ENU-IL',name:'Enugu',addr:'Okpara Avenue, Enugu',staff:34}],
+staff:[
+ {id:'BN0012',name:'Ibrahim Musa',role:'Chief Operating Officer',br:'ABJ-HQ',grade:'GM',gross:60000000},
+ {id:'BN0045',name:'Chiamaka Eze',role:'Financial Controller',br:'ABJ-HQ',grade:'DGM',gross:45600000},
+ {id:'BN0078',name:'Oluwaseun Adeyemi',role:'HR Business Partner',br:'ABJ-HQ',grade:'Manager',gross:21600000},
+ {id:'BN0415',name:'Halima Yusuf',role:'AML Analyst',br:'ABJ-HQ',grade:'Senior Officer',gross:10800000},
+ {id:'BN0103',name:'Ngozi Obi',role:'Branch Manager',br:'LAG-MAR',grade:'AGM',gross:36000000},
+ {id:'BN0244',name:'Funmilayo Ogunleye',role:'Branch Manager',br:'LAG-IKJ',grade:'Manager',gross:26400000},
+ {id:'BN0231',name:'Tunde Bakare',role:'Branch Operations Officer',br:'LAG-IKJ',grade:'Senior Officer',gross:9600000},
+ {id:'BN0256',name:'Emeka Nwosu',role:'Teller',br:'LAG-IKJ',grade:'Officer',gross:5400000},
+ {id:'BN0301',name:'Aisha Bello',role:'Relationship Manager',br:'LAG-VI',grade:'Senior Officer',gross:12000000},
+ {id:'BN0322',name:'Tamuno Briggs',role:'Branch Manager',br:'PH-TA',grade:'Manager',gross:25200000},
+ {id:'BN0430',name:'Blessing Udo',role:'Customer Service Officer',br:'PH-TA',grade:'Officer',gross:4800000},
+ {id:'BN0350',name:'Abubakar Sani',role:'Compliance Officer',br:'KAN-BOM',grade:'Officer',gross:7800000},
+ {id:'BN0377',name:'Kehinde Alabi',role:'IT Support Engineer',br:'IBD-RR',grade:'Officer',gross:7200000},
+ {id:'BN0402',name:'Chukwudi Okafor',role:'Branch Manager',br:'ENU-IL',grade:'Manager',gross:24000000}],
+vendors:['Lekki Energy Supplies Ltd','Oando-Ridge Diesel Distributors','Sentinel Guard Services Ltd','Zenko IT Solutions Ltd','PowerHub Batteries Nigeria','Arewa Facility Works','Delta Cash Handling Ltd'],
+reqs:[
+ {id:'PR-2026-0412',title:'Diesel – 6,000 L for 100kVA generator',cat:'Diesel & Power',br:'LAG-IKJ',by:'Tunde Bakare',vendor:'Lekki Energy Supplies Ltd',qty:6000,unit:1180,date:'2026-11-26',status:'Pending',why:'Grid supply averaged 9 hrs/day in November. Current tank at 18%, enough for 3 days.',quotes:3},
+ {id:'PR-2026-0409',title:'UPS battery replacement (40 × 12V 200Ah)',cat:'Diesel & Power',br:'LAG-IKJ',by:'Tunde Bakare',vendor:'PowerHub Batteries Nigeria',qty:40,unit:120000,date:'2026-11-12',status:'Approved',why:'Battery bank failed load test on 10 Nov; backup time down to 6 minutes.',quotes:3},
+ {id:'PR-2026-0405',title:'Laptops × 12 for Q1 graduate trainees',cat:'IT',br:'ABJ-HQ',by:'Kehinde Alabi',vendor:'Zenko IT Solutions Ltd',qty:12,unit:1150000,date:'2026-11-20',status:'Pending',why:'Graduate trainee cohort of 12 starts 12 Jan 2027.',quotes:3},
+ {id:'PR-2026-0398',title:'Security guard services – Q1 2027 (6 guards)',cat:'Security',br:'PH-TA',by:'Tamuno Briggs',vendor:'Sentinel Guard Services Ltd',qty:3,unit:3150000,date:'2026-11-18',status:'Pending',why:'Contract renewal; current contract ends 31 Dec 2026.',quotes:2},
+ {id:'PR-2026-0390',title:'Branch repainting & signage refresh',cat:'Repairs & Maintenance',br:'KAN-BOM',by:'Abubakar Sani',vendor:'Arewa Facility Works',qty:1,unit:3200000,date:'2026-11-05',status:'Rejected',why:'Faded façade after harmattan season.',quotes:1,reason:'Only one quote attached. Policy requires 3 quotes above ₦1m. Resubmit.'},
+ {id:'PR-2026-0384',title:'ATM cash cassettes × 8',cat:'IT',br:'LAG-VI',by:'Aisha Bello',vendor:'Delta Cash Handling Ltd',qty:8,unit:370000,date:'2026-11-02',status:'Approved',why:'Two cassettes cracked; spares needed for December peak.',quotes:3}],
+coa:[['1010','Cash in Vault'],['1020','Balance with CBN – Current Account'],['1510','Fixed Assets – ATMs'],['1520','Fixed Assets – Power Equipment'],['2110','Accounts Payable – Vendors'],['2210','PAYE Payable'],['2220','Pension Payable'],['2230','NHF Payable'],['6010','Staff Salaries & Wages'],['6110','Diesel & Power'],['6120','Security Services'],['6130','IT & Software'],['6140','Repairs & Maintenance'],['6150','Rent & Rates']],
+journals:[
+ {ref:'JV-2611-0418',date:'2026-11-27',narr:'Diesel supply – Marina & VI branches',cc:'LAG-MAR',by:'Chiamaka Eze',status:'Posted',lines:[['6110',5920000,0],['2110',0,5920000]]},
+ {ref:'JV-2611-0416',date:'2026-11-25',narr:'November 2026 salaries – net pay',cc:'ABJ-HQ',by:'Chiamaka Eze',status:'Posted',lines:[['6010',161400000,0],['2210',0,19850000],['2220',0,10330000],['1020',0,131220000]]},
+ {ref:'JV-2611-0409',date:'2026-11-19',narr:'Annual software licences – core banking add-ons',cc:'ABJ-HQ',by:'Chiamaka Eze',status:'Posted',lines:[['6130',18750000,0],['2110',0,18750000]]},
+ {ref:'JV-2611-0402',date:'2026-11-14',narr:'Generator overhaul – Head Office 200kVA',cc:'ABJ-HQ',by:'Chiamaka Eze',status:'Posted',lines:[['6140',4350000,0],['2110',0,4350000]]}],
+budget:[{acc:'6010',name:'Staff Salaries & Wages',b:2100e6,a:2041e6},{acc:'6110',name:'Diesel & Power',b:410e6,a:486e6},{acc:'6120',name:'Security Services',b:180e6,a:171e6},{acc:'6130',name:'IT & Software',b:260e6,a:214e6},{acc:'6140',name:'Repairs & Maintenance',b:120e6,a:133e6},{acc:'6150',name:'Rent & Rates',b:300e6,a:300e6}],
+opex:[['Jun',312e6],['Jul',318e6],['Aug',335e6],['Sep',329e6],['Oct',341e6],['Nov',352e6]],
+leave:[
+ {id:'LV-0921',sid:'BN0256',name:'Emeka Nwosu',br:'LAG-IKJ',type:'Annual',from:'2026-12-21',to:'2027-01-02',status:'Pending',note:'Travelling to Owerri for Christmas'},
+ {id:'LV-0915',sid:'BN0301',name:'Aisha Bello',br:'LAG-VI',type:'Maternity',from:'2026-12-01',to:'2027-02-22',status:'Pending',note:'12 weeks'},
+ {id:'LV-0910',sid:'BN0377',name:'Kehinde Alabi',br:'IBD-RR',type:'Exam',from:'2026-12-03',to:'2026-12-04',status:'Approved',note:'ICAN professional exam'},
+ {id:'LV-0902',sid:'BN0231',name:'Tunde Bakare',br:'LAG-IKJ',type:'Sick',from:'2026-10-06',to:'2026-10-07',status:'Approved',note:'Malaria – medical note attached'},
+ {id:'LV-0871',sid:'BN0231',name:'Tunde Bakare',br:'LAG-IKJ',type:'Annual',from:'2026-07-13',to:'2026-07-21',status:'Approved',note:''}],
+entitle:{Annual:22,Sick:12,Exam:5,Maternity:60},
+assets:[
+ {tag:'FA-ATM-0042',name:'NCR SelfServ 22e ATM (lobby)',cat:'ATM',br:'LAG-IKJ',cost:18500000,acq:'2022-03-14',life:7,status:'Operational'},
+ {tag:'FA-ATM-0043',name:'NCR SelfServ 22e ATM (drive-through)',cat:'ATM',br:'LAG-IKJ',cost:18500000,acq:'2022-03-14',life:7,status:'Faulty',fault:'Card reader rejecting chip cards since 24 Nov'},
+ {tag:'FA-GEN-0011',name:'Mikano 100kVA diesel generator',cat:'Power',br:'LAG-IKJ',cost:24000000,acq:'2021-08-02',life:10,status:'Operational'},
+ {tag:'FA-GEN-0007',name:'Mikano 200kVA diesel generator',cat:'Power',br:'ABJ-HQ',cost:41000000,acq:'2020-01-20',life:10,status:'Under maintenance'},
+ {tag:'FA-SOL-0003',name:'120kWh solar + battery hybrid system',cat:'Power',br:'KAN-BOM',cost:68000000,acq:'2025-09-01',life:12,status:'Operational'},
+ {tag:'FA-VEH-0019',name:'Toyota Hilux 2.7 – cash-in-transit escort',cat:'Vehicle',br:'PH-TA',cost:52000000,acq:'2024-05-10',life:5,status:'Operational'},
+ {tag:'FA-ATM-0051',name:'Hyosung MoniMax 8600 ATM',cat:'ATM',br:'LAG-VI',cost:16900000,acq:'2023-06-21',life:7,status:'Operational'},
+ {tag:'FA-IT-0210',name:'Core network switch – Cisco Catalyst 9300',cat:'IT',br:'ENU-IL',cost:9800000,acq:'2023-11-15',life:5,status:'Operational'}],
+returns:[
+ {id:'R1',name:'CBN eFASS – Monthly prudential return (Nov)',reg:'CBN',due:'2026-12-10',owner:'Chiamaka Eze',status:'In progress'},
+ {id:'R2',name:'NFIU – Currency Transaction Reports (weekly batch)',reg:'NFIU',due:'2026-12-04',owner:'Halima Yusuf',status:'In progress'},
+ {id:'R3',name:'PAYE remittance – Nov payroll (state IRS)',reg:'State IRS',due:'2026-12-10',owner:'Oluwaseun Adeyemi',status:'Not started'},
+ {id:'R4',name:'CBN AML/CFT/CPF self-assessment',reg:'CBN',due:'2026-12-31',owner:'Halima Yusuf',status:'In progress'},
+ {id:'R5',name:'NDIC deposit return – Q4',reg:'NDIC',due:'2027-01-15',owner:'Chiamaka Eze',status:'Not started'},
+ {id:'R6',name:'NDPC data protection compliance audit return (NDPA 2023)',reg:'NDPC',due:'2027-03-31',owner:'Adaeze Okonkwo',status:'Not started'},
+ {id:'R7',name:'CBN eFASS – Monthly prudential return (Oct)',reg:'CBN',due:'2026-11-10',owner:'Chiamaka Eze',status:'Submitted',sub:'2026-11-09'}],
+aml:[
+ {id:'AML-7781',cust:'Okon Etim Ventures Ltd',acct:'4821',amt:12500000,rule:'CTR: corporate cash deposit ≥ ₦10m',br:'LAG-MAR',date:'2026-11-28',status:'Open',by:'System'},
+ {id:'AML-7779',cust:'Ifeoma C. (individual)',acct:'1093',amt:14850000,rule:'Possible structuring: 3 cash deposits of ₦4.95m in 48 hrs',br:'LAG-IKJ',date:'2026-11-27',status:'Under review',by:'System'},
+ {id:'AML-7772',cust:'Danjuma Agro Ltd',acct:'7730',amt:38000000,rule:'Inflow 9× above 6-month average',br:'KAN-BOM',date:'2026-11-21',status:'Escalated to NFIU',by:'System'},
+ {id:'AML-7765',cust:'Adebayo T. (individual)',acct:'5502',amt:6200000,rule:'CTR: individual cash withdrawal ≥ ₦5m',br:'IBD-RR',date:'2026-11-17',status:'Closed',by:'System',note:'CTR filed; customer profile consistent (school proprietor, fees season).'}],
+users:[
+ {name:'Adaeze Okonkwo',email:'a.okonkwo@bank.example',role:'Super Admin',br:'ABJ-HQ',active:true,last:'2026-11-29'},
+ {name:'Chiamaka Eze',email:'c.eze@bank.example',role:'Finance Officer',br:'ABJ-HQ',active:true,last:'2026-11-28'},
+ {name:'Oluwaseun Adeyemi',email:'o.adeyemi@bank.example',role:'HR Officer',br:'ABJ-HQ',active:true,last:'2026-11-27'},
+ {name:'Halima Yusuf',email:'h.yusuf@bank.example',role:'Compliance Officer',br:'ABJ-HQ',active:true,last:'2026-11-28'},
+ {name:'Funmilayo Ogunleye',email:'f.ogunleye@bank.example',role:'Branch Manager',br:'LAG-IKJ',active:true,last:'2026-11-28'},
+ {name:'Tunde Bakare',email:'t.bakare@bank.example',role:'Branch User',br:'LAG-IKJ',active:true,last:'2026-11-29'},
+ {name:'Kehinde Alabi',email:'k.alabi@bank.example',role:'Branch User',br:'IBD-RR',active:true,last:'2026-11-26'},
+ {name:'Segun Lawal',email:'s.lawal@bank.example',role:'Branch User',br:'LAG-MAR',active:false,last:'2026-10-14'}],
+audit:[
+ {ts:'2026-11-28 17:42',user:'Halima Yusuf',role:'Compliance Officer',action:'AML alert reviewed',detail:'AML-7779 moved to Under review'},
+ {ts:'2026-11-28 09:15',user:'System',role:'—',action:'AML alert raised',detail:'AML-7781 CTR rule triggered at Marina'},
+ {ts:'2026-11-27 16:03',user:'Chiamaka Eze',role:'Finance Officer',action:'Journal posted',detail:'JV-2611-0418 ₦5,920,000'},
+ {ts:'2026-11-26 11:20',user:'Tunde Bakare',role:'Branch User',action:'Requisition created',detail:'PR-2026-0412 ₦7,080,000'},
+ {ts:'2026-11-25 18:30',user:'Adaeze Okonkwo',role:'Super Admin',action:'Payroll posted',detail:'October payroll closed'},
+ {ts:'2026-11-24 10:02',user:'Tunde Bakare',role:'Branch User',action:'Asset fault reported',detail:'FA-ATM-0043 card reader'}],
+payrollPosted:false
+};
+S.reqs.forEach(r=>r.amt=r.qty*r.unit);
+
+const ME={admin:{name:'Adaeze Okonkwo',title:'Super Admin · Head Office',role:'admin',ini:'AO',col:'#0A5C45',br:'ABJ-HQ'},
+          user:{name:'Tunde Bakare',title:'Branch User · Ikeja',role:'user',ini:'TB',col:'#B9770E',br:'LAG-IKJ',sid:'BN0231'}};
+
+/* ================= PAYROLL MATHS (NTA 2025, eff. 1 Jan 2026) ================= */
+const BANDS=[[800000,0],[2200000,.15],[9000000,.18],[13000000,.21],[25000000,.23],[Infinity,.25]];
+function paye(t){let r=Math.max(0,t),x=0;for(const[w,rt]of BANDS){const p=Math.min(r,w);if(p<=0)break;x+=p*rt;r-=p;}return x}
+function pay(s){const g=s.gross/12,basic=g*.40,housing=g*.25,transport=g*.15,bht=basic+housing+transport,pen=bht*.08,nhf=basic*.025,erPen=bht*.10;
+ const taxable=s.gross-(pen+nhf)*12;const tax=paye(taxable)/12;return{g,basic,housing,transport,other:g-bht,pen,nhf,erPen,tax,net:g-pen-nhf-tax,taxable}}
+
+/* ================= NAV ================= */
+const PAGES=[
+ {k:'dashboard',l:'Dashboard',i:'◧',sec:'Overview'},
+ {k:'finance',l:'Finance & GL',i:'₦',sec:'Modules',admin:true},
+ {k:'procurement',l:'Procurement',i:'🧾'},
+ {k:'hr',l:'HR & Payroll',ul:'My Payslip',i:'👥'},
+ {k:'leave',l:'Leave',i:'🗓'},
+ {k:'assets',l:'Fixed Assets',i:'🏧'},
+ {k:'compliance',l:'Compliance & AML',i:'🛡'},
+ {k:'users',l:'Users & Roles',i:'🔑',sec:'Administration',admin:true},
+ {k:'audit',l:'Audit Trail',i:'📜',admin:true}];
+function counts(){const mb=b=>isA()||b===S.me.br;return{
+ procurement:isA()?S.reqs.filter(r=>r.status==='Pending').length:S.reqs.filter(r=>r.by===S.me.name&&r.status==='Pending').length,
+ leave:isA()?S.leave.filter(l=>l.status==='Pending').length:0,
+ compliance:S.aml.filter(a=>mb(a.br)&&(a.status==='Open')).length,
+ assets:S.assets.filter(a=>mb(a.br)&&a.status==='Faulty').length}}
+function renderNav(){const c=counts();let h='';PAGES.forEach(p=>{if(p.admin&&!isA())return;if(p.sec)h+=`<div class="sec">${p.sec}</div>`;
+ h+=`<a class="${S.page===p.k?'on':''}" onclick="go('${p.k}')"><span class="ico">${p.i}</span>${!isA()&&p.ul?p.ul:p.l}${c[p.k]?`<span class="ct">${c[p.k]}</span>`:''}</a>`});
+ $('#nav').innerHTML=h;const n=isA()?c.procurement+c.leave:c.procurement;$('#bellN').textContent=n||'';$('#bellN').style.display=n?'':'none'}
+
+function login(r){S.me=ME[r];S.page='dashboard';S.tab={};S.filter={};$('#login').hidden=true;$('#app').hidden=false;
+ $('#meAv').textContent=S.me.ini;$('#meAv').style.background=S.me.col;$('#meN').textContent=S.me.name;$('#meT').textContent=S.me.title;
+ audit('Signed in',S.me.title);render()}
+function logout(){$('#app').hidden=true;$('#login').hidden=false;window.scrollTo(0,0)}
+function go(p){S.page=p;side(false);render();window.scrollTo(0,0)}
+function side(o){$('#side').classList.toggle('open',o);$('#ov').classList.toggle('on',o)}
+function tab(p,t){S.tab[p]=t;render()}
+function tabs(p,list){const cur=S.tab[p]||list[0][0];return `<div class="tabs">${list.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="tab('${p}','${k}')">${l}</button>`).join('')}</div>`}
+function render(){const p=PAGES.find(x=>x.k===S.page);$('#ptitle').textContent=!isA()&&p.ul?p.ul:p.l;$('#page').innerHTML=VIEWS[S.page]();renderNav()}
+
+/* ================= MODAL ================= */
+let okFn=null;
+function openM(t,body,btns){$('#mT').textContent=t;$('#mB').innerHTML=body;$('#mF').innerHTML=btns||`<button class="btn gh" onclick="closeM()">Close</button>`;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+function fErr(m){let e=$('#mB .err');if(!e){e=document.createElement('div');e.className='err';$('#mB').appendChild(e)}e.textContent=m;return false}
+const v=id=>($('#'+id)||{}).value?.trim()??'';
+
+/* ================= CHARTS ================= */
+const bars=d=>{const mx=Math.max(...d.map(x=>x[1]));return `<div class="bars">${d.map(([l,val])=>`<div class="bar"><div class="bv">${fmtM(val)}</div><div class="bf" style="height:${val/mx*80}%"></div><div class="bl">${l}</div></div>`).join('')}</div>`};
+const bva=b=>{const p=b.a/b.b*100;return `<div class="bva"><div class="h"><span>${b.name}</span><span class="${p>100?'':'mu'}" style="${p>100?'color:var(--red);font-weight:700':''}">${fmtM(b.a)} / ${fmtM(b.b)} · ${p.toFixed(0)}%</span></div><div class="trk"><div class="${p>100?'ov':''}" style="width:${Math.min(p,100)}%"></div></div></div>`};
+
+/* ================= VIEWS ================= */
+const VIEWS={};
+
+/* ---------- 1. DASHBOARD ---------- */
+VIEWS.dashboard=()=>{
+ if(isA()){const c=counts(),pend=S.reqs.filter(r=>r.status==='Pending'),pl=S.leave.filter(l=>l.status==='Pending'),
+  totStaff=S.branches.reduce((a,b)=>a+b.staff,0),due=S.returns.filter(r=>r.status!=='Submitted').sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4),
+  diesel=S.budget.find(b=>b.acc==='6110');
+ return `<div class="grid g4">
+  <div class="card kpi"><small>Nov 2026 operating expense</small><b>${fmtM(S.opex.at(-1)[1])}</b><span>▲ 3.2% vs Oct · 8 branches</span></div>
+  <div class="card kpi"><small>Pending approvals</small><b>${pend.length+pl.length}</b><span>${pend.length} requisitions · ${pl.length} leave</span></div>
+  <div class="card kpi warn"><small>Open AML alerts</small><b>${S.aml.filter(a=>a.status==='Open'||a.status==='Under review').length}</b><span>Review within 24 hrs (policy)</span></div>
+  <div class="card kpi"><small>Headcount</small><b>${totStaff}</b><span>Across ${S.branches.length} branches</span></div></div>
+ <div class="grid g32" style="margin-top:14px">
+  <div class="card"><h3>Monthly operating expense<span class="sp"></span><span class="mu">Jun–Nov 2026</span></h3>${bars(S.opex)}</div>
+  <div class="card"><h3>Needs your decision</h3><div class="list">
+   ${pend.map(r=>`<div class="it"><span class="dot" style="background:var(--amb)"></span><div class="tx"><b>${esc(r.title)}</b><span class="mu">${r.id} · ${bn(r.br)} · ${fmt(r.amt)}</span></div><button class="btn s o" onclick="reqView('${r.id}')">Review</button></div>`).join('')}
+   ${pl.map(l=>`<div class="it"><span class="dot" style="background:var(--blu)"></span><div class="tx"><b>${l.type} leave – ${l.name}</b><span class="mu">${fd(l.from)} → ${fd(l.to)} · ${wdays(l.from,l.to)} working days</span></div><button class="btn s o" onclick="go('leave')">Review</button></div>`).join('')}
+   ${!pend.length&&!pl.length?'<div class="empty">Nothing waiting. 👌</div>':''}</div></div></div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Budget vs actual (YTD Jan–Nov)<span class="sp"></span><button class="btn s gh" onclick="tab('finance','bva');go('finance')">Details</button></h3>${S.budget.map(bva).join('')}
+   <div class="alert" style="background:var(--redl);color:var(--red)">⚠ Diesel & Power is ${((diesel.a/diesel.b-1)*100).toFixed(0)}% over budget. Ikeja and Marina burn the most because grid supply is poor there. The Kano solar hybrid cut that branch's diesel use.</div></div>
+  <div class="card"><h3>Regulatory deadlines<span class="sp"></span><button class="btn s gh" onclick="go('compliance')">All</button></h3><div class="list">
+   ${due.map(r=>{const d=daysLeft(r.due);return `<div class="it"><span class="dot" style="background:${d<=7?'var(--red)':d<=30?'var(--amb)':'var(--g2)'}"></span><div class="tx"><b>${esc(r.name)}</b><span class="mu">${r.reg} · due ${fd(r.due)} · ${r.owner}</span></div><span class="bd ${d<=7?'b-r':'b-x'}">${d} days</span></div>`}).join('')}</div></div></div>`}
+ // ---- branch user
+ const my=S.reqs.filter(r=>r.br===S.me.br),bal=leaveBal(),fa=S.assets.filter(a=>a.br===S.me.br),faulty=fa.filter(a=>a.status==='Faulty');
+ return `<div class="card" style="background:linear-gradient(120deg,#0A5C45,#0E7A5C);color:#fff;border:0;margin-bottom:14px"><b style="font-size:16px">Good morning, Tunde 👋</b><div style="opacity:.85;font-size:13px;margin-top:4px">${bn(S.me.br)} · ${S.branches.find(b=>b.code===S.me.br).addr}</div></div>
+ <div class="grid g4">
+  <div class="card kpi"><small>My open requisitions</small><b>${my.filter(r=>r.status==='Pending'&&r.by===S.me.name).length}</b><span>${fmt(my.filter(r=>r.status==='Pending').reduce((a,r)=>a+r.amt,0))} awaiting approval</span></div>
+  <div class="card kpi"><small>Annual leave balance</small><b>${bal} days</b><span>of ${S.entitle.Annual} for 2026</span></div>
+  <div class="card kpi ${faulty.length?'warn':''}"><small>Branch assets faulty</small><b>${faulty.length}</b><span>${fa.length} assets registered</span></div>
+  <div class="card kpi"><small>Next payday</small><b>24 Dec</b><span>Net ${fmt(pay(S.staff.find(s=>s.id===S.me.sid)).net)}</span></div></div>
+ <div class="card" style="margin-top:14px"><h3>Quick actions</h3><div class="qa">
+  <button onclick="reqNew()"><span>🧾</span>Raise requisition</button><button onclick="leaveNew()"><span>🗓</span>Apply for leave</button>
+  <button onclick="go('assets')"><span>🛠</span>Report asset fault</button><button onclick="amlNew()"><span>🚩</span>Flag a transaction</button></div></div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Branch requisitions<span class="sp"></span><button class="btn s gh" onclick="go('procurement')">All</button></h3><div class="list">
+   ${my.slice(0,4).map(r=>`<div class="it"><div class="tx"><b>${esc(r.title)}</b><span class="mu">${r.id} · ${fmt(r.amt)}</span></div>${badge(r.status)}</div>`).join('')}</div></div>
+  <div class="card"><h3>Branch alerts</h3><div class="list">
+   ${faulty.map(a=>`<div class="it"><span class="dot" style="background:var(--red)"></span><div class="tx"><b>${esc(a.name)} is faulty</b><span class="mu">${a.tag} · ${esc(a.fault||'')}</span></div></div>`).join('')}
+   ${S.aml.filter(a=>a.br===S.me.br&&a.status!=='Closed').map(a=>`<div class="it"><span class="dot" style="background:var(--amb)"></span><div class="tx"><b>AML: ${esc(a.rule)}</b><span class="mu">${a.id} · ${badge(a.status)}</span></div></div>`).join('')}
+   ${!faulty.length?'':''}</div></div></div>`};
+
+/* ---------- 2. FINANCE & GL (admin) ---------- */
+const accName=c=>(S.coa.find(a=>a[0]===c)||[])[1]||c;
+VIEWS.finance=()=>{const t=S.tab.finance||'jv';let body='';
+ if(t==='jv'){body=`<div class="bar-h"><span class="mu">November 2026 · ${S.journals.length} journals</span><span class="sp"></span><button class="btn" onclick="jvNew()">+ New journal</button></div>
+  <div class="card tw" style="padding:0"><table><thead><tr><th>Ref</th><th>Date</th><th>Narration</th><th>Cost centre</th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th><th>Status</th></tr></thead><tbody>
+  ${S.journals.map(j=>j.lines.map((l,i)=>`<tr>${i===0?`<td rowspan="${j.lines.length}"><b>${j.ref}</b><div class="mu">${j.by}</div></td><td rowspan="${j.lines.length}">${fd(j.date)}</td><td rowspan="${j.lines.length}">${esc(j.narr)}</td><td rowspan="${j.lines.length}">${j.cc}</td>`:''}<td>${l[0]} · ${accName(l[0])}</td><td class="n">${l[1]?fmt(l[1]):''}</td><td class="n">${l[2]?fmt(l[2]):''}</td>${i===0?`<td rowspan="${j.lines.length}">${badge(j.status)}</td>`:''}</tr>`).join('')).join('')}
+  </tbody></table></div>`}
+ if(t==='bva'){const tb=S.budget.reduce((a,b)=>a+b.b,0),ta=S.budget.reduce((a,b)=>a+b.a,0);
+  body=`<div class="grid g2"><div class="card"><h3>FY2026 YTD by expense line</h3>${S.budget.map(bva).join('')}</div>
+  <div class="card tw"><h3>Variance table</h3><table><thead><tr><th>Account</th><th class="n">Budget</th><th class="n">Actual</th><th class="n">Variance</th></tr></thead><tbody>
+  ${S.budget.map(b=>`<tr><td>${b.acc} · ${b.name}</td><td class="n">${fmtM(b.b)}</td><td class="n">${fmtM(b.a)}</td><td class="n" style="color:${b.a>b.b?'var(--red)':'var(--g)'};font-weight:700">${b.a>b.b?'+':''}${fmtM(Math.abs(b.a-b.b)).replace('₦',b.a>b.b?'₦':'−₦')}</td></tr>`).join('')}
+  <tr><td><b>Total</b></td><td class="n"><b>${fmtM(tb)}</b></td><td class="n"><b>${fmtM(ta)}</b></td><td class="n"><b>${((ta/tb-1)*100).toFixed(1)}%</b></td></tr></tbody></table>
+  <p class="mu" style="margin-top:10px">Posting a journal to an expense account updates the actuals here immediately.</p></div></div>`}
+ if(t==='coa')body=`<div class="card tw" style="padding:0"><table><thead><tr><th>Code</th><th>Account name</th><th>Type</th></tr></thead><tbody>${S.coa.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${{1:'Asset',2:'Liability',6:'Expense'}[a[0][0]]}</td></tr>`).join('')}</tbody></table></div>`;
+ return tabs('finance',[['jv','Journal entries'],['bva','Budget vs actual'],['coa','Chart of accounts']])+body};
+function jvNew(){const opts=S.coa.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join('');
+ const line=i=>`<div class="jl"><select id="ja${i}"><option value="">Account…</option>${opts}</select><input id="jd${i}" type="number" placeholder="Debit" oninput="jvSum()"><input id="jc${i}" type="number" placeholder="Credit" oninput="jvSum()"></div>`;
+ openM('New journal entry',`<div class="f2"><div><label>Date</label><input id="jdate" type="date" value="${CFG.todayStr}"></div><div><label>Cost centre</label><select id="jcc">${S.branches.map(b=>`<option>${b.code}</option>`).join('')}</select></div></div>
+ <label>Narration</label><input id="jn" placeholder="e.g. Diesel supply – Ikeja branch">
+ <label>Lines (debits must equal credits)</label>${[0,1,2].map(line).join('')}<div id="jsum" class="mu"></div>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="jvSave()">Post journal</button>`)}
+function jvSum(){let d=0,c=0;[0,1,2].forEach(i=>{d+=+v('jd'+i)||0;c+=+v('jc'+i)||0});$('#jsum').innerHTML=`Debits ${fmt(d)} · Credits ${fmt(c)} · ${d===c&&d>0?'<b style="color:var(--g)">Balanced ✓</b>':'<b style="color:var(--red)">Out of balance by '+fmt(Math.abs(d-c))+'</b>'}`}
+function jvSave(){const lines=[];let d=0,c=0;for(const i of[0,1,2]){const a=v('ja'+i),dr=+v('jd'+i)||0,cr=+v('jc'+i)||0;if(!a&&!dr&&!cr)continue;if(!a)return fErr('Line '+(i+1)+': pick an account.');if(dr&&cr)return fErr('Line '+(i+1)+': a line is either debit or credit, not both.');if(!dr&&!cr)return fErr('Line '+(i+1)+': enter an amount.');lines.push([a,dr,cr]);d+=dr;c+=cr}
+ if(!v('jn'))return fErr('Narration is required: auditors will ask.');if(lines.length<2)return fErr('A journal needs at least two lines.');if(d!==c)return fErr('Debits ('+fmt(d)+') do not equal credits ('+fmt(c)+').');
+ const ref='JV-2611-0'+(419+S.journals.length);S.journals.unshift({ref,date:v('jdate'),narr:v('jn'),cc:v('jcc'),by:S.me.name,status:'Posted',lines});
+ lines.forEach(l=>{const b=S.budget.find(x=>x.acc===l[0]);if(b)b.a+=l[1]-l[2]});audit('Journal posted',ref+' '+fmt(d));closeM();toast(ref+' posted · '+fmt(d));render()}
+
+/* ---------- 3. PROCUREMENT ---------- */
+function chain(r){const s=[{l:'Raised by '+r.by,done:true}];s.push({l:'Branch Manager review'});s.push({l:'Head of Operations approval'});if(r.amt>5e6)s.push({l:'Financial Controller (above ₦5m)'});if(r.amt>20e6)s.push({l:'Management Tenders Committee (above ₦20m)'});
+ if(r.status==='Approved')s.forEach(x=>x.done=true);else if(r.status==='Rejected'){s[1].done=true;s[2].rej=true}else s[1].done=true;return s}
+VIEWS.procurement=()=>{const f=S.filter.pr||'All',rows=S.reqs.filter(r=>(isA()||r.br===S.me.br)&&(f==='All'||r.status===f));
+ return `<div class="bar-h">${['All','Pending','Approved','Rejected'].map(x=>`<button class="btn s ${f===x?'':'gh'}" onclick="S.filter.pr='${x}';render()">${x}</button>`).join('')}<span class="sp"></span><button class="btn" onclick="reqNew()">+ New requisition</button></div>
+ ${isA()?'':`<p class="mu" style="margin-bottom:10px">Showing requisitions for ${bn(S.me.br)} only.</p>`}
+ <div class="card tw" style="padding:0"><table><thead><tr><th>Ref</th><th>Item</th>${isA()?'<th>Branch</th>':''}<th>Vendor</th><th class="n">Amount</th><th>Raised</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="ck" onclick="reqView('${r.id}')"><td><b>${r.id}</b></td><td>${esc(r.title)}<div class="mu">${r.cat} · by ${r.by}</div></td>${isA()?`<td>${bn(r.br)}</td>`:''}<td>${esc(r.vendor)}</td><td class="n">${fmt(r.amt)}</td><td>${fd(r.date)}</td><td>${badge(r.status)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">No requisitions.</td></tr>`}
+ </tbody></table></div>
+ <p class="mu" style="margin-top:10px">Approval rule: up to ₦5m needs the Branch Manager and Head of Operations. Above ₦5m adds the Financial Controller. Above ₦20m adds the Tenders Committee. Above ₦1m needs 3 vendor quotes.</p>`};
+function reqView(id){const r=S.reqs.find(x=>x.id===id);const ch=chain(r);
+ openM(r.id+' · '+r.title,`<dl class="dl" style="margin-top:12px"><dt>Branch</dt><dd>${bn(r.br)}</dd><dt>Category</dt><dd>${r.cat}</dd><dt>Vendor</dt><dd>${esc(r.vendor)}</dd><dt>Quantity × unit</dt><dd>${r.qty.toLocaleString()} × ${fmt(r.unit)}</dd><dt>Total</dt><dd><b>${fmt(r.amt)}</b></dd><dt>Quotes attached</dt><dd>${r.quotes} ${r.amt>1e6&&r.quotes<3?'<span class="bd b-r">Below policy</span>':''}</dd><dt>Justification</dt><dd>${esc(r.why)}</dd><dt>Status</dt><dd>${badge(r.status)}</dd></dl>
+ ${r.reason?`<div class="alert" style="background:var(--redl);color:var(--red)"><b>Rejection reason:</b> ${esc(r.reason)}</div>`:''}
+ <label style="margin-top:16px">Approval chain</label><div class="chain">${ch.map((s,i)=>`<div class="st"><span class="c" style="background:${s.rej?'var(--red)':s.done?'var(--g2)':'#C8D1CD'}">${s.rej?'✕':s.done?'✓':i+1}</span><span>${s.l}</span></div>`).join('')}</div>
+ ${isA()&&r.status==='Pending'?`<label>Comment (required to reject)</label><textarea id="rc" rows="2"></textarea>`:''}`,
+ isA()&&r.status==='Pending'?`<button class="btn gh" onclick="closeM()">Close</button><button class="btn r" onclick="reqAct('${id}',0)">Reject</button><button class="btn" onclick="reqAct('${id}',1)">Approve ${fmtM(r.amt)}</button>`:undefined)}
+function reqAct(id,ok){const r=S.reqs.find(x=>x.id===id);if(!ok&&!v('rc'))return fErr('Give a reason so the branch can fix and resubmit.');
+ if(ok&&r.amt>1e6&&r.quotes<3)return fErr('Blocked: policy needs 3 quotes above ₦1m. Reject with a comment instead.');
+ r.status=ok?'Approved':'Rejected';if(!ok)r.reason=v('rc');audit(ok?'Requisition approved':'Requisition rejected',id+' '+fmt(r.amt));closeM();toast(id+(ok?' approved':' rejected'));render()}
+function reqNew(){openM('New purchase requisition',`<label>Item / service</label><input id="pt" placeholder="e.g. Diesel – 4,000 L">
+ <div class="f2"><div><label>Category</label><select id="pc">${['Diesel & Power','IT','Security','Repairs & Maintenance','Stationery','Other'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div><label>Preferred vendor</label><select id="pv">${S.vendors.map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div><label>Quantity</label><input id="pq" type="number" min="1" value="1" oninput="reqCalc()"></div><div><label>Unit price (₦)</label><input id="pu" type="number" min="0" oninput="reqCalc()"></div>
+ <div><label>Vendor quotes attached</label><select id="pk"><option>3</option><option>2</option><option>1</option></select></div>
+ <div><label>Branch</label><select id="pb" ${isA()?'':'disabled'}>${S.branches.map(b=>`<option value="${b.code}" ${b.code===S.me.br?'selected':''}>${b.name}</option>`).join('')}</select></div></div>
+ <label>Business justification</label><textarea id="pw" rows="3" placeholder="Why now? What happens if we don't buy?"></textarea><div id="pcalc" class="alert" style="background:var(--gl);color:var(--g)">Total: ₦0</div>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="reqSave()">Submit for approval</button>`)}
+function reqCalc(){const t=(+v('pq')||0)*(+v('pu')||0);const lv=t>20e6?'Tenders Committee':t>5e6?'Financial Controller':'Head of Operations';$('#pcalc').innerHTML=`Total: <b>${fmt(t)}</b> · final approver: <b>${lv}</b>${t>1e6&&+v('pk')<3?'<br><span style="color:var(--red)">⚠ Above ₦1m with fewer than 3 quotes: this will be rejected.</span>':''}`}
+function reqSave(){const q=+v('pq'),u=+v('pu');if(!v('pt'))return fErr('Describe the item.');if(!(q>0)||!(u>0))return fErr('Quantity and unit price must be above zero.');if(v('pw').length<15)return fErr('Justification is too thin. Approvers reject vague requests.');
+ const id='PR-2026-0'+(413+S.reqs.length);S.reqs.unshift({id,title:v('pt'),cat:v('pc'),br:isA()?v('pb'):S.me.br,by:S.me.name,vendor:v('pv'),qty:q,unit:u,amt:q*u,date:CFG.todayStr,status:'Pending',why:v('pw'),quotes:+v('pk')});
+ audit('Requisition created',id+' '+fmt(q*u));closeM();toast(id+' submitted for approval');S.page='procurement';render()}
+
+/* ---------- 4. HR & PAYROLL ---------- */
+VIEWS.hr=()=>{if(!isA())return payslip(S.staff.find(s=>s.id===S.me.sid));
+ const t=S.tab.hr||'dir';let body='';
+ if(t==='dir')body=`<div class="bar-h"><span class="mu">${S.staff.length} employees shown (sample of ${S.branches.reduce((a,b)=>a+b.staff,0)})</span><span class="sp"></span><button class="btn" onclick="empNew()">+ Add employee</button></div>
+  <div class="card tw" style="padding:0"><table><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Branch</th><th>Grade</th><th class="n">Annual gross</th><th></th></tr></thead><tbody>
+  ${S.staff.map(s=>`<tr><td><b>${s.id}</b></td><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${bn(s.br)}</td><td>${s.grade}</td><td class="n">${fmt(s.gross)}</td><td><button class="btn s gh" onclick="slipM('${s.id}')">Payslip</button></td></tr>`).join('')}</tbody></table></div>`;
+ if(t==='pay'){const P=S.staff.map(s=>({s,p:pay(s)}));const T=k=>P.reduce((a,x)=>a+x.p[k],0);
+  body=`<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><small>Gross pay</small><b>${fmtM(T('g'))}</b><span>${P.length} staff</span></div><div class="card kpi"><small>PAYE to remit</small><b>${fmtM(T('tax'))}</b><span>NTA 2025 bands</span></div><div class="card kpi"><small>Pension (8% + 10%)</small><b>${fmtM(T('pen')+T('erPen'))}</b><span>To PFAs</span></div><div class="card kpi"><small>Net pay</small><b>${fmtM(T('net'))}</b><span>Pay date 24 Dec</span></div></div>
+  <div class="bar-h"><b>December 2026 payroll</b> ${badge(S.payrollPosted?'Posted':'Draft')}<span class="sp"></span>${S.payrollPosted?'':`<button class="btn" onclick="runPayroll()">Approve & post payroll</button>`}</div>
+  <div class="card tw" style="padding:0"><table><thead><tr><th>Employee</th><th class="n">Gross</th><th class="n">Pension 8%</th><th class="n">NHF 2.5%</th><th class="n">PAYE</th><th class="n">Net</th><th class="n">Eff. tax</th></tr></thead><tbody>
+  ${P.map(({s,p})=>`<tr class="ck" onclick="slipM('${s.id}')"><td>${esc(s.name)}<div class="mu">${s.grade}</div></td><td class="n">${fmt(p.g)}</td><td class="n">${fmt(p.pen)}</td><td class="n">${fmt(p.nhf)}</td><td class="n">${fmt(p.tax)}</td><td class="n"><b>${fmt(p.net)}</b></td><td class="n">${(p.tax/p.g*100).toFixed(1)}%</td></tr>`).join('')}
+  <tr><td><b>Total</b></td><td class="n"><b>${fmt(T('g'))}</b></td><td class="n"><b>${fmt(T('pen'))}</b></td><td class="n"><b>${fmt(T('nhf'))}</b></td><td class="n"><b>${fmt(T('tax'))}</b></td><td class="n"><b>${fmt(T('net'))}</b></td><td></td></tr></tbody></table></div>
+  <p class="mu" style="margin-top:10px">Assumptions: basic 40%, housing 25%, transport 15% of gross. Pension 8% (employee) and 10% (employer) of basic + housing + transport. NHF 2.5% of basic. PAYE uses the Nigeria Tax Act 2025 bands effective 1 Jan 2026. Rent relief is not modelled.</p>`}
+ return tabs('hr',[['dir','Staff directory'],['pay','Payroll run']])+body};
+function slipHTML(s){const p=pay(s);const r=(l,x,neg)=>`<div class="row"><span>${l}</span><span>${neg?'− ':''}${fmt(x)}</span></div>`;
+ return `<div class="slip"><div style="display:flex;gap:10px;align-items:center;margin:8px 0 14px">${LOGO(34)}<div><b>${CFG.bank}</b><div class="mu">Payslip · December 2026 · ${s.id}</div></div></div>
+ <dl class="dl" style="margin-bottom:12px"><dt>Name</dt><dd>${esc(s.name)}</dd><dt>Role / grade</dt><dd>${esc(s.role)} · ${s.grade}</dd><dt>Branch</dt><dd>${bn(s.br)}</dd></dl>
+ <b style="font-size:12px;color:var(--mu)">EARNINGS</b>${r('Basic salary',p.basic)}${r('Housing allowance',p.housing)}${r('Transport allowance',p.transport)}${r('Other allowances',p.other)}<div class="row" style="font-weight:700"><span>Gross pay</span><span>${fmt(p.g)}</span></div>
+ <b style="font-size:12px;color:var(--mu);display:block;margin-top:12px">DEDUCTIONS</b>${r('Pension – employee 8%',p.pen,1)}${r('National Housing Fund 2.5%',p.nhf,1)}${r('PAYE tax',p.tax,1)}
+ <div class="row t"><span>NET PAY</span><span>${fmt(p.net)}</span></div>
+ <p class="mu" style="margin-top:10px">Employer pension contribution (10%): ${fmt(p.erPen)}. Annual taxable income: ${fmt(p.taxable)}. Effective PAYE rate: ${(p.tax/p.g*100).toFixed(1)}%.</p></div>`}
+const payslip=s=>`<div class="bar-h noprint"><span class="mu">Your payslip for the current period</span><span class="sp"></span><button class="btn o" onclick="window.print()">⬇ Download / print</button></div><div class="card">${slipHTML(s)}</div>`;
+function slipM(id){openM('Payslip',slipHTML(S.staff.find(s=>s.id===id)))}
+function runPayroll(){openM('Approve December payroll?',`<p style="margin-top:12px">This posts the payroll journal to the GL, locks December pay and queues PAYE and pension remittances. <b>It can't be undone in this prototype.</b></p>`,`<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="payrollGo()">Approve & post</button>`)}
+function payrollGo(){const P=S.staff.map(pay),T=k=>Math.round(P.reduce((a,x)=>a+x[k],0));S.payrollPosted=true;const ref='JV-2611-0'+(419+S.journals.length);
+ S.journals.unshift({ref,date:CFG.todayStr,narr:'December 2026 payroll (sample staff)',cc:'ABJ-HQ',by:S.me.name,status:'Posted',lines:[['6010',T('g'),0],['2210',0,T('tax')],['2220',0,T('pen')],['2230',0,T('nhf')],['1020',0,T('g')-T('tax')-T('pen')-T('nhf')]]});
+ S.budget[0].a+=T('g');audit('Payroll posted','December 2026 · '+fmt(T('g'))+' gross · '+ref);closeM();toast('Payroll posted · '+ref+' created in GL');render()}
+function empNew(){openM('Add employee',`<div class="f2"><div><label>Full name</label><input id="en"></div><div><label>Role</label><input id="er"></div><div><label>Branch</label><select id="eb">${S.branches.map(b=>`<option value="${b.code}">${b.name}</option>`).join('')}</select></div><div><label>Grade</label><select id="eg">${['Officer','Senior Officer','Manager','AGM','DGM'].map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>Annual gross (₦)</label><input id="ea" type="number"></div></div>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="empSave()">Add</button>`)}
+function empSave(){if(!v('en')||!v('er'))return fErr('Name and role are required.');const a=+v('ea');if(a<840000)return fErr('Annual gross below the national minimum wage (₦70,000/month).');
+ const id='BN0'+(431+S.staff.length);S.staff.push({id,name:v('en'),role:v('er'),br:v('eb'),grade:v('eg'),gross:a});audit('Employee added',id+' '+v('en'));closeM();toast(id+' added');render()}
+
+/* ---------- 5. LEAVE ---------- */
+function leaveBal(){return S.entitle.Annual-S.leave.filter(l=>l.sid===S.me.sid&&l.type==='Annual'&&l.status!=='Rejected').reduce((a,l)=>a+wdays(l.from,l.to),0)}
+VIEWS.leave=()=>{const rows=isA()?S.leave:S.leave.filter(l=>l.sid===S.me.sid);
+ const top=isA()?`<div class="bar-h"><span class="mu">${S.leave.filter(l=>l.status==='Pending').length} requests waiting · public holidays (25–26 Dec, 1 Jan) are excluded from day counts</span></div>`:
+ `<div class="grid g4" style="margin-bottom:14px">${['Annual','Sick','Exam'].map(t=>{const used=S.leave.filter(l=>l.sid===S.me.sid&&l.type===t&&l.status!=='Rejected').reduce((a,l)=>a+wdays(l.from,l.to),0);return `<div class="card kpi"><small>${t} leave</small><b>${S.entitle[t]-used} left</b><span>${used} of ${S.entitle[t]} used</span></div>`}).join('')}<div class="card" style="display:flex;align-items:center;justify-content:center"><button class="btn" onclick="leaveNew()">+ Apply for leave</button></div></div>`;
+ return top+`<div class="card tw" style="padding:0"><table><thead><tr><th>Ref</th>${isA()?'<th>Employee</th>':''}<th>Type</th><th>Dates</th><th class="n">Working days</th><th>Note</th><th>Status</th>${isA()?'<th></th>':''}</tr></thead><tbody>
+ ${rows.map(l=>`<tr><td><b>${l.id}</b></td>${isA()?`<td>${l.name}<div class="mu">${bn(l.br)}</div></td>`:''}<td>${l.type}</td><td>${fd(l.from)} → ${fd(l.to)}</td><td class="n">${wdays(l.from,l.to)}</td><td class="mu">${esc(l.note)}</td><td>${badge(l.status)}</td>${isA()?`<td style="white-space:nowrap">${l.status==='Pending'?`<button class="btn s" onclick="leaveAct('${l.id}',1)">Approve</button> <button class="btn s r" onclick="leaveAct('${l.id}',0)">Reject</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`};
+function leaveAct(id,ok){const l=S.leave.find(x=>x.id===id);l.status=ok?'Approved':'Rejected';audit(ok?'Leave approved':'Leave rejected',id+' '+l.name);toast(id+(ok?' approved':' rejected'));render()}
+function leaveNew(){openM('Apply for leave',`<div class="f2"><div><label>Leave type</label><select id="lt" onchange="leaveCalc()">${['Annual','Sick','Exam'].map(x=>`<option>${x}</option>`).join('')}</select></div><div></div>
+ <div><label>From</label><input id="lf" type="date" min="${CFG.todayStr}" onchange="leaveCalc()"></div><div><label>To</label><input id="lto" type="date" min="${CFG.todayStr}" onchange="leaveCalc()"></div></div>
+ <label>Handover note / reason</label><textarea id="ln" rows="2" placeholder="Who covers your desk?"></textarea><div id="lcalc" class="alert" style="background:var(--gl);color:var(--g)">Pick dates to see working days.</div>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="leaveSave()">Submit</button>`)}
+function leaveLeft(t){return S.entitle[t]-S.leave.filter(l=>l.sid===S.me.sid&&l.type===t&&l.status!=='Rejected').reduce((a,l)=>a+wdays(l.from,l.to),0)}
+function leaveCalc(){const f=v('lf'),t=v('lto');if(!f||!t)return;if(t<f){$('#lcalc').innerHTML='<span style="color:var(--red)">End date is before start date.</span>';return}const n=wdays(f,t),left=leaveLeft(v('lt'));$('#lcalc').innerHTML=`<b>${n} working days</b> (weekends & public holidays excluded) · ${left} ${v('lt').toLowerCase()} days available${n>left?'<br><span style="color:var(--red)">⚠ Exceeds your balance.</span>':''}`}
+function leaveSave(){const f=v('lf'),t=v('lto'),ty=v('lt');if(!f||!t)return fErr('Pick both dates.');if(f<CFG.todayStr)return fErr('Leave cannot start in the past.');if(t<f)return fErr('End date is before start date.');const n=wdays(f,t);if(!n)return fErr('That range has no working days.');if(n>leaveLeft(ty))return fErr('You only have '+leaveLeft(ty)+' '+ty.toLowerCase()+' days left.');
+ if(S.leave.some(l=>l.sid===S.me.sid&&l.status!=='Rejected'&&!(t<l.from||f>l.to)))return fErr('Overlaps an existing request.');
+ const id='LV-0'+(922+S.leave.length);S.leave.unshift({id,sid:S.me.sid,name:S.me.name,br:S.me.br,type:ty,from:f,to:t,status:'Pending',note:v('ln')});audit('Leave requested',id+' '+n+' days');closeM();toast(id+' sent to your manager');S.page='leave';render()}
+
+/* ---------- 6. FIXED ASSETS ---------- */
+const nbv=a=>{const yrs=(CFG.today-D(a.acq))/(365.25*864e5);return Math.max(0,a.cost*(1-yrs/a.life))};
+VIEWS.assets=()=>{const fb=S.filter.as||'All',rows=S.assets.filter(a=>(isA()?(fb==='All'||a.br===fb):a.br===S.me.br));const tc=rows.reduce((x,a)=>x+a.cost,0),tn=rows.reduce((x,a)=>x+nbv(a),0);
+ return `<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><small>Assets</small><b>${rows.length}</b><span>${isA()?'All branches':bn(S.me.br)}</span></div><div class="card kpi"><small>Cost</small><b>${fmtM(tc)}</b><span>Historical</span></div><div class="card kpi"><small>Net book value</small><b>${fmtM(tn)}</b><span>Straight-line, as of today</span></div><div class="card kpi ${rows.some(a=>a.status==='Faulty')?'warn':''}"><small>Faulty / in repair</small><b>${rows.filter(a=>a.status!=='Operational').length}</b><span>Affects uptime</span></div></div>
+ <div class="bar-h">${isA()?`<select style="width:auto" onchange="S.filter.as=this.value;render()"><option>All</option>${S.branches.map(b=>`<option value="${b.code}" ${fb===b.code?'selected':''}>${b.name}</option>`).join('')}</select>`:''}<span class="sp"></span>${isA()?`<button class="btn" onclick="assetNew()">+ Register asset</button>`:''}</div>
+ <div class="card tw" style="padding:0"><table><thead><tr><th>Tag</th><th>Asset</th>${isA()?'<th>Branch</th>':''}<th>Acquired</th><th class="n">Cost</th><th class="n">NBV</th><th>Status</th><th></th></tr></thead><tbody>
+ ${rows.map(a=>`<tr><td><b>${a.tag}</b></td><td>${esc(a.name)}<div class="mu">${a.cat} · ${a.life}-yr life${a.fault?' · <span style="color:var(--red)">'+esc(a.fault)+'</span>':''}</div></td>${isA()?`<td>${bn(a.br)}</td>`:''}<td>${fd(a.acq)}</td><td class="n">${fmt(a.cost)}</td><td class="n">${fmt(nbv(a))}</td><td>${badge(a.status)}</td>
+ <td style="white-space:nowrap">${isA()?(a.status==='Faulty'?`<button class="btn s o" onclick="assetSet('${a.tag}','Under maintenance')">Send to repair</button>`:a.status==='Under maintenance'?`<button class="btn s" onclick="assetSet('${a.tag}','Operational')">Mark fixed</button>`:''):(a.status==='Operational'?`<button class="btn s o" onclick="faultNew('${a.tag}')">Report fault</button>`:'')}</td></tr>`).join('')}</tbody></table></div>`};
+function assetSet(t,s){const a=S.assets.find(x=>x.tag===t);a.status=s;if(s==='Operational')delete a.fault;audit('Asset status changed',t+' → '+s);toast(t+' → '+s);render()}
+function faultNew(t){openM('Report fault · '+t,`<label>What's wrong?</label><textarea id="fd" rows="3" placeholder="e.g. ATM dispensing error 'E-34', retaining cards"></textarea><label>Customer impact</label><select id="fi"><option>Service down</option><option>Degraded</option><option>No customer impact</option></select>`,`<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn r" onclick="faultSave('${t}')">Report fault</button>`)}
+function faultSave(t){if(v('fd').length<8)return fErr('Describe the fault so the engineer brings the right parts.');const a=S.assets.find(x=>x.tag===t);a.status='Faulty';a.fault=v('fd')+' ('+v('fi')+')';audit('Asset fault reported',t+': '+v('fd'));closeM();toast('Fault logged · Head Office notified');render()}
+function assetNew(){openM('Register fixed asset',`<label>Description</label><input id="an"><div class="f2"><div><label>Category</label><select id="ac">${['ATM','Power','Vehicle','IT','Furniture'].map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>Branch</label><select id="ab">${S.branches.map(b=>`<option value="${b.code}">${b.name}</option>`).join('')}</select></div><div><label>Cost (₦)</label><input id="ak" type="number"></div><div><label>Useful life (years)</label><input id="al" type="number" value="5"></div><div><label>Acquired</label><input id="ad" type="date" max="${CFG.todayStr}" value="${CFG.todayStr}"></div></div>`,`<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="assetSave()">Register</button>`)}
+function assetSave(){if(!v('an'))return fErr('Description is required.');if(!(+v('ak')>0))return fErr('Cost must be above zero.');if(!(+v('al')>0))return fErr('Useful life must be at least 1 year.');
+ const tag='FA-'+v('ac').slice(0,3).toUpperCase()+'-0'+(300+S.assets.length);S.assets.unshift({tag,name:v('an'),cat:v('ac'),br:v('ab'),cost:+v('ak'),acq:v('ad'),life:+v('al'),status:'Operational'});audit('Asset registered',tag+' '+fmt(+v('ak')));closeM();toast(tag+' registered');render()}
+
+/* ---------- 7. COMPLIANCE & AML ---------- */
+VIEWS.compliance=()=>{const t=S.tab.compliance||'aml';let body='';
+ if(t==='cal')body=`<div class="card tw" style="padding:0"><table><thead><tr><th>Return</th><th>Regulator</th><th>Owner</th><th>Due</th><th>Time left</th><th>Status</th>${isA()?'<th></th>':''}</tr></thead><tbody>
+ ${[...S.returns].sort((a,b)=>a.due.localeCompare(b.due)).map(r=>{const d=daysLeft(r.due);return `<tr><td>${esc(r.name)}</td><td><span class="bd b-b">${r.reg}</span></td><td>${r.owner}</td><td>${fd(r.due)}</td><td>${r.status==='Submitted'?'<span class="mu">Filed '+fd(r.sub)+'</span>':`<span class="bd ${d<=7?'b-r':d<=30?'b-a':'b-x'}">${d<0?'OVERDUE':d+' days'}</span>`}</td><td>${badge(r.status)}</td>${isA()?`<td>${r.status!=='Submitted'?`<button class="btn s o" onclick="retSub('${r.id}')">Mark filed</button>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>`;
+ if(t==='aml'){const rows=S.aml.filter(a=>isA()||a.br===S.me.br);body=`<div class="bar-h"><span class="mu">${isA()?'All branches':'Alerts for '+bn(S.me.br)} · CTR thresholds: ₦5m individual, ₦10m corporate</span><span class="sp"></span><button class="btn r" onclick="amlNew()">🚩 Flag suspicious activity</button></div>
+ <div class="card tw" style="padding:0"><table><thead><tr><th>Alert</th><th>Customer</th><th class="n">Amount</th><th>Trigger</th>${isA()?'<th>Branch</th>':''}<th>Status</th>${isA()?'<th></th>':''}</tr></thead><tbody>
+ ${rows.map(a=>`<tr><td><b>${a.id}</b><div class="mu">${fd(a.date)} · ${a.by}</div></td><td>${esc(a.cust)}<div class="mu">Acct ****${a.acct}</div></td><td class="n">${fmt(a.amt)}</td><td>${esc(a.rule)}${a.note?`<div class="mu">${esc(a.note)}</div>`:''}</td>${isA()?`<td>${bn(a.br)}</td>`:''}<td>${badge(a.status)}</td>
+ ${isA()?`<td style="white-space:nowrap">${a.status==='Open'||a.status==='Under review'?`<button class="btn s" onclick="amlAct('${a.id}','Escalated to NFIU')">File STR</button> <button class="btn s gh" onclick="amlClose('${a.id}')">Close</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+ return tabs('compliance',[['aml','AML / transaction alerts'],['cal','Regulatory calendar']])+body};
+function retSub(id){const r=S.returns.find(x=>x.id===id);r.status='Submitted';r.sub=CFG.todayStr;audit('Regulatory return filed',r.name);toast('Marked as filed');render()}
+function amlAct(id,s){const a=S.aml.find(x=>x.id===id);a.status=s;audit('AML alert '+s.toLowerCase(),id);toast(id+': STR queued for NFIU goAML');render()}
+function amlClose(id){openM('Close '+id,`<label>Closure rationale (kept for examiners)</label><textarea id="ac2" rows="3"></textarea>`,`<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="amlCloseGo('${id}')">Close alert</button>`)}
+function amlCloseGo(id){if(v('ac2').length<15)return fErr('Write a real rationale. "OK" will not survive a CBN examination.');const a=S.aml.find(x=>x.id===id);a.status='Closed';a.note=v('ac2');audit('AML alert closed',id);closeM();toast(id+' closed');render()}
+function amlNew(){openM('Flag suspicious activity',`<p class="mu" style="margin-top:10px">Do not tell the customer. Tipping off is an offence.</p><label>Customer name</label><input id="mc"><div class="f2"><div><label>Account (last 4 digits)</label><input id="ma" maxlength="4" inputmode="numeric"></div><div><label>Amount (₦)</label><input id="mm" type="number"></div></div>
+ <label>What looks wrong?</label><select id="mr"><option>Cash deposits just below ₦5m (structuring)</option><option>Activity inconsistent with customer profile</option><option>Third-party deposits with no clear relationship</option><option>Customer reluctant to give source of funds</option><option>Other</option></select><label>Details</label><textarea id="md" rows="3"></textarea>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn r" onclick="amlSave()">Submit to Compliance</button>`)}
+function amlSave(){if(!v('mc'))return fErr('Customer name is required.');if(!/^\d{4}$/.test(v('ma')))return fErr('Enter exactly the last 4 digits of the account.');if(!(+v('mm')>0))return fErr('Enter the amount.');if(v('md').length<15)return fErr('Add details: what you saw and when.');
+ const id='AML-'+(7782+S.aml.length);S.aml.unshift({id,cust:v('mc'),acct:v('ma'),amt:+v('mm'),rule:'Staff report: '+v('mr'),br:S.me.br,date:CFG.todayStr,status:'Open',by:S.me.name,note:v('md')});audit('Suspicious activity flagged',id);closeM();toast(id+' sent to Compliance (Halima Yusuf)');S.page='compliance';S.tab.compliance='aml';render()}
+
+/* ---------- ADMIN: USERS & ROLES ---------- */
+VIEWS.users=()=>{const t=S.tab.users||'u';
+ const M=[['Dashboard','All','All','All','Branch','Branch'],['Finance & GL','Full','Post','View','—','—'],['Procurement','Approve','Approve >₦5m','—','Approve branch','Raise'],['HR & Payroll','Full','View','Full','Branch staff','Own payslip'],['Leave','Approve','Own','Approve','Approve branch','Apply'],['Fixed Assets','Full','View','—','Branch','Report fault'],['Compliance & AML','Full','View','—','Flag','Flag'],['Users & Audit','Full','—','—','—','—']];
+ if(t==='m')return tabs('users',[['u','Users'],['m','Permission matrix']])+`<div class="card tw" style="padding:0"><table><thead><tr><th>Module</th><th>Super Admin</th><th>Finance Officer</th><th>HR Officer</th><th>Branch Manager</th><th>Branch User</th></tr></thead><tbody>${M.map(r=>`<tr>${r.map((c,i)=>`<td>${i?`<span class="bd ${c==='—'?'b-x':c==='Full'?'b-g':'b-b'}">${c}</span>`:'<b>'+c+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="mu" style="margin-top:10px">Segregation of duties: whoever raises a requisition cannot approve it, and whoever posts a journal cannot approve payroll.</p>`;
+ return tabs('users',[['u','Users'],['m','Permission matrix']])+`<div class="bar-h"><span class="mu">${S.users.filter(u=>u.active).length} active · ${S.users.filter(u=>!u.active).length} inactive</span><span class="sp"></span><button class="btn" onclick="userNew()">+ Invite user</button></div>
+ <div class="card tw" style="padding:0"><table><thead><tr><th>User</th><th>Role</th><th>Branch</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>
+ ${S.users.map((u,i)=>`<tr><td><b>${esc(u.name)}</b><div class="mu">${esc(u.email)}</div></td><td>${u.role}</td><td>${bn(u.br)}</td><td>${fd(u.last)}</td><td>${badge(u.active?'Active':'Inactive')}</td><td>${u.name===S.me.name?'<span class="mu">You</span>':`<button class="btn s gh" onclick="userTog(${i})">${u.active?'Deactivate':'Reactivate'}</button>`}</td></tr>`).join('')}</tbody></table></div>`};
+function userTog(i){const u=S.users[i];u.active=!u.active;audit(u.active?'User reactivated':'User deactivated',u.name);toast(u.name+(u.active?' reactivated':' deactivated'));render()}
+function userNew(){openM('Invite user',`<label>Full name</label><input id="un"><label>Work email</label><input id="ue" type="email" placeholder="name@bank.example"><div class="f2"><div><label>Role</label><select id="ur">${['Branch User','Branch Manager','Finance Officer','HR Officer','Compliance Officer','Super Admin'].map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>Branch</label><select id="ub">${S.branches.map(b=>`<option value="${b.code}">${b.name}</option>`).join('')}</select></div></div>`,
+ `<button class="btn gh" onclick="closeM()">Cancel</button><button class="btn" onclick="userSave()">Send invite</button>`)}
+function userSave(){if(!v('un'))return fErr('Name is required.');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('ue')))return fErr('Enter a valid email.');if(S.users.some(u=>u.email===v('ue')))return fErr('That email already has an account.');
+ S.users.push({name:v('un'),email:v('ue'),role:v('ur'),br:v('ub'),active:true,last:null});audit('User invited',v('un')+' as '+v('ur'));closeM();toast('Invite sent to '+v('ue'));render()}
+
+/* ---------- ADMIN: AUDIT TRAIL ---------- */
+VIEWS.audit=()=>{const q=(S.filter.aq||'').toLowerCase(),rows=S.audit.filter(a=>!q||(a.user+a.action+a.detail).toLowerCase().includes(q));
+ return `<div class="bar-h"><input style="max-width:320px" placeholder="Search user, action or reference…" value="${esc(S.filter.aq||'')}" oninput="S.filter.aq=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{render();const i=document.querySelector('#page input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="sp"></span><span class="mu">${rows.length} events · read-only, can't be edited</span></div>
+ <div class="card tw" style="padding:0"><table><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+ ${rows.map(a=>`<tr><td style="white-space:nowrap">${a.ts}</td><td>${esc(a.user)}<div class="mu">${a.role}</div></td><td><b>${esc(a.action)}</b></td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mu" style="margin-top:10px">Tip: do something as Tunde (raise a requisition), switch role, and the event shows up here.</p>`};
+
+/* ================= INIT ================= */
+$('#logoL').innerHTML=LOGO(52);$('#logoS').innerHTML=LOGO(34);$('#bankS').textContent=CFG.bank;$('#bankTitle').textContent=CFG.bank+' ERP Pilot';
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+</script>
+</body>
+</html>
